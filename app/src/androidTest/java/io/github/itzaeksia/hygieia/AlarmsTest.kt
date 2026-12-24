@@ -147,10 +147,12 @@ class AlarmsTest {
         shell("input keyevent KEYCODE_SLEEP")
         shell("dumpsys battery unplug")
         shell("dumpsys deviceidle enable")
-        shell("dumpsys deviceidle force-idle deep")
+        // Checked before setting the alarm, since Android starts waking up once it knows one is close.
+        waitFor("deep sleep") {
+            shell("dumpsys deviceidle force-idle deep")
+            if (shell("dumpsys deviceidle get deep").trim() == "IDLE") true else null
+        }
         inSeconds(20, Loudness.LOUD)
-        val state = shell("dumpsys deviceidle get deep").trim()
-        assertTrue("It was $state", state.startsWith("IDLE"))
         waitFor("the alarm", 60) { note(Notices.RINGING) }
         val rang = main { centre.history() }.last { it.what == What.RANG }
         assertTrue("It was ${rang.at - rang.planned!!} ms late", rang.at - rang.planned!! < 10_000)
