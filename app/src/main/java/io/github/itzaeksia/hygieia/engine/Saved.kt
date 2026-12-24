@@ -1,0 +1,57 @@
+package io.github.itzaeksia.hygieia.engine
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** Turns the state and log into text and back. */
+object Saved {
+    fun write(state: State): String = JSONObject()
+        .put("version", 1)
+        .put("alarms", JSONArray(state.alarms.map {
+            JSONObject().put("id", it.id).put("time", it.time.toString()).put("loudness", it.loudness.name)
+                .put("date", it.date?.toString()).put("doneThrough", it.doneThrough.toEpochDay()).put("doneAt", it.doneAt)
+        }))
+        .put("dues", JSONArray(state.dues.map {
+            JSONObject().put("alarm", it.alarm).put("at", it.at).put("loudness", it.loudness.name).put("rings", it.rings)
+                .put("until", it.until).put("next", it.next).put("snoozed", it.snoozed)
+        }))
+        .put("events", JSONArray(state.events.map(::event)))
+        .put("lastNumber", state.lastNumber)
+        .put("checkedOn", state.checkedOn)
+        .toString()
+
+    fun read(text: String): State {
+        val json = JSONObject(text)
+        return State(
+            alarms = json.getJSONArray("alarms").objects().map {
+                Alarm(
+                    it.getLong("id"), LocalTime.parse(it.getString("time")), Loudness.valueOf(it.getString("loudness")),
+                    if (it.has("date")) LocalDate.parse(it.getString("date")) else null,
+                    LocalDate.ofEpochDay(it.getLong("doneThrough")), it.getLong("doneAt"),
+                )
+            },
+            dues = json.getJSONArray("dues").objects().map {
+                Due(
+                    it.getLong("alarm"), it.getLong("at"), Loudness.valueOf(it.getString("loudness")), it.getInt("rings"),
+                    it.moment("until"), it.moment("next"), it.getBoolean("snoozed"),
+                )
+            },
+            events = json.getJSONArray("events").objects().map(::event),
+            lastNumber = json.getLong("lastNumber"),
+            checkedOn = json.getString("checkedOn"),
+        )
+    }
+
+    fun event(event: Event): JSONObject = JSONObject().put("number", event.number).put("at", event.at).put("what", event.what.name)
+        .put("due", event.due).put("planned", event.planned).put("note", event.note)
+
+    fun event(json: JSONObject) = Event(
+        json.getLong("at"), What.valueOf(json.getString("what")), json.moment("due"), json.moment("planned"), json.getString("note"), json.getLong("number"),
+    )
+
+    private fun JSONObject.moment(name: String): Long? = if (has(name)) getLong(name) else null
+
+    private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map(::getJSONObject)
+}

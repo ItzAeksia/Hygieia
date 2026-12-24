@@ -1,0 +1,178 @@
+# Tests and builds the app. It only ever runs when started by hand from the Actions tab,
+# so pushing code never uses build minutes.
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the APK as a GitHub release (tests on all four Android versions first)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      phones: ${{ steps.phones.outputs.list }}
+    steps:
+      - name: Check the signing secrets are set
+        if: inputs.publish
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::The $name secret is missing. Add it under Settings > Secrets and variables > Actions."; exit 1; fi
+          done
+          # Phones can add spaces or line breaks when pasting; base64 doesn't use them.
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/hygieia.p12"
+          keytool -list -keystore "$RUNNER_TEMP/hygieia.p12" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+
+      - name: Choose the Android versions
+        id: phones
+        run: |
+          if [ "${{ inputs.publish }}" = true ]; then
+            echo 'list=[{"api":26,"arch":"x86"},{"api":31,"arch":"x86_64"},{"api":34,"arch":"x86_64","restart":"restart"},{"api":36,"arch":"x86_64","restart":"restart"}]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'list=[{"api":34,"arch":"x86_64","restart":"restart"}]' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Run the tests and take the screenshots
+        run: |
+          mkdir -p report
+          set -o pipefail
+          ./gradlew --no-daemon --continue testDebugUnitTest assembleDebug assembleDebugAndroidTest 2>&1 | tee report/tests.log
+
+      - name: Collect the results
+        if: always()
+        run: |
+          mkdir -p report/screens report/results
+          cp app/build/screens/*.png report/screens/ || true
+          cp app/build/test-results/testDebugUnitTest/*.xml report/results/ || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: report-tests
+          path: report
+          retention-days: 7
+      - uses: actions/upload-artifact@v5
+        with:
+          name: test-apps
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          retention-days: 1
+
+  phones:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: ${{ fromJSON(needs.test.outputs.phones) }}
+    name: Android API ${{ matrix.phone.api }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: test-apps
+          path: apps
+      - name: Let the emulator run at full speed
+        run: |
+          find apps -name '*.apk' -exec mv {} . \;
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.phone.api }}
+          target: google_apis
+          arch: ${{ matrix.phone.arch }}
+          disable-animations: true
+          script: bash .github/emulator.sh ${{ matrix.phone.restart }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: report-api-${{ matrix.phone.api }}
+          path: report-phone
+          retention-days: 7
+
+  # A branch of its own, replaced each time, so results and screenshots can be read with plain git.
+  report:
+    needs: [test, phones]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: report-*
+          path: report
+      - name: Save the results to the build-report branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd report
+          git init -q -b build-report
+          git add .
+          git -c user.name=ItzAeksia -c user.email=ItzAeksia@users.noreply.github.com commit -qm "Results for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" build-report
+
+  publish:
+    needs: [test, phones]
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build the app
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          HYGIEIA_KEYSTORE: ${{ runner.temp }}/hygieia.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$HYGIEIA_KEYSTORE"
+          ./gradlew --no-daemon assembleRelease
+          rm "$HYGIEIA_KEYSTORE"
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mv app/build/outputs/apk/release/app-release.apk "Hygieia-$version.apk"
+      # The key's public fingerprint. A release signed with anything else could never be updated.
+      - name: Check who signed it
+        run: |
+          signer=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "Hygieia-$VERSION.apk" | grep -m1 'SHA-256' | sed 's/.*: //')
+          echo "$signer"
+          [ "$signer" = 9b56dc2d7618161b9c291825115fca1209c31652e1f5f3c771408c861509513c ]
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --prerelease --target "$GITHUB_SHA" --title "Hygieia $VERSION: alarm test" \
+            --notes "A plain test app for the alarms. It has no medicines yet, so don't rely on it for real ones. Run the reliability check first, then share the log after a few days."
+          gh release upload "v$VERSION" "Hygieia-$VERSION.apk" --clobber

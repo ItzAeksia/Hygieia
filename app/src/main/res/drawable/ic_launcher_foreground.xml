@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Upsilon, the first letter of her Greek name, built from capsules. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="56" android:rotation="180">
+        <path android:fillColor="#F4F0FF" android:pathData="M47.5,43.5 L47.5,56 A6.5,6.5 0 0 0 60.5,56 L60.5,43.5 Z" />
+        <path android:fillColor="#5B8CFF" android:pathData="M47.5,43.49 L47.5,31 A6.5,6.5 0 0 1 60.5,31 L60.5,43.49 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="56" android:rotation="-38">
+        <path android:fillColor="#F4F0FF" android:pathData="M47.5,43.5 L47.5,56 A6.5,6.5 0 0 0 60.5,56 L60.5,43.5 Z" />
+        <path android:fillColor="#A56BFF" android:pathData="M47.5,43.49 L47.5,31 A6.5,6.5 0 0 1 60.5,31 L60.5,43.49 Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="56" android:rotation="38">
+        <path android:fillColor="#F4F0FF" android:pathData="M47.5,43.5 L47.5,56 A6.5,6.5 0 0 0 60.5,56 L60.5,43.5 Z" />
+        <path android:fillColor="#FF4FA3" android:pathData="M47.5,43.49 L47.5,31 A6.5,6.5 0 0 1 60.5,31 L60.5,43.49 Z" />
+    </group>
+</vector>
