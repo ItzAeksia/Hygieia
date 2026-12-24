@@ -111,9 +111,9 @@ private fun Panel(color: Color = MaterialTheme.colorScheme.surfaceVariant, on: C
 /** Buttons that move to a new line when the text is large, never squash. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Answers(at: Long, doing: Doing) = FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Answers(at: Long, doing: Doing) = FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Button({ doing.answer(at, Answer.TAKEN) }) { Text("Taken") }
-    OutlinedButton({ doing.snooze(at) }) { Text("Remind me in 10 minutes") }
+    OutlinedButton({ doing.snooze(at) }) { Text("Remind me in 10 minutes", color = MaterialTheme.colorScheme.onPrimaryContainer) }
     TextButton({ doing.answer(at, Answer.SKIPPED) }) { Text("Skip") }
 }
 
@@ -290,7 +290,7 @@ fun RingScreen(groups: List<Group>, now: Long, zone: ZoneId, doing: Doing) = Sur
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            "A volume button stops the sound. It doesn't count as an answer, so Hygieia will ask again.",
+            "A volume button stops the sound. It doesn't count as an answer, so this stays not confirmed until you choose.",
             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
