@@ -152,7 +152,7 @@ abstract class RecordDao {
                 if (old == null) {
                     val time = time(fact.time) ?: continue
                     insert(Record(medicineId = time.medicineId, timeId = time.id, day = fact.day, due = fact.at, amount = time.amount, said = Said.UNCONFIRMED, noted = fact.noted))
-                } else if (old.said == Said.WAITING || old.said == Said.UNCONFIRMED) update(old.copy(said = Said.UNCONFIRMED, due = fact.at))
+                } else if (old.said == Said.WAITING || old.said == Said.UNCONFIRMED) update(old.copy(said = Said.UNCONFIRMED, due = fact.at, noted = fact.noted))
                 continue
             }
             val said = if (answer == Answer.TAKEN) Said.TAKEN else Said.SKIPPED

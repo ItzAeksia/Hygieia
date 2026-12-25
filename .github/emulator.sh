@@ -10,9 +10,9 @@ adb install -r -g app-debug-androidTest.apk
 adb shell appops set $app SCHEDULE_EXACT_ALARM allow 2>/dev/null
 adb logcat -c
 
-adb shell am instrument -w -e class $app.AlarmsTest,$app.MedicinesTest $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/alarms.txt
+adb shell am instrument -w -e class $app.DialogsTest,$app.AlarmsTest,$app.MedicinesTest $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/alarms.txt
 grep -q '^OK (' $out/alarms.txt || result=1
-adb pull /data/local/tmp/ringing.png $out/ringing.png
+for picture in ringing dialog-dose dialog-log dialog-time; do adb pull /data/local/tmp/$picture.png $out/$picture.png; done
 
 if [ "${1:-}" = restart ]; then
   {

@@ -172,7 +172,7 @@ fun QuietButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = nul
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) GlyphIcon(glyph, colour, size = 20.dp)
-        Text(text, color = colour, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text, color = colour, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 

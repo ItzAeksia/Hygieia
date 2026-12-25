@@ -219,7 +219,8 @@ private fun Schedule(draft: Draft, courses: List<Course>, parts: List<Part>, tri
             }
             val shown = if (draft.changing) draft.steps else draft.steps.take(1)
             for ((place, step) in shown.withIndex()) {
-                fun put(new: StepDraft) = onChange(draft.copy(steps = draft.steps.mapIndexed { at, old -> if (at == place) new else old }))
+                // A value, not a function: Compose can hold on to an old copy of a local function, and the draft in it.
+                val put: (StepDraft) -> kotlin.Unit = { new -> onChange(draft.copy(steps = draft.steps.mapIndexed { at, old -> if (at == place) new else old })) }
                 if (draft.changing) Card {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(if (place == 0) "First" else "Then", color = shades.main, style = MaterialTheme.typography.titleMedium)
@@ -227,10 +228,10 @@ private fun Schedule(draft: Draft, courses: List<Course>, parts: List<Part>, tri
                             "For how many days", step.days, { put(step.copy(days = it)) }, error = draft.stepError(place).takeIf { tried },
                             hint = if (place == draft.steps.lastIndex) "Leave empty to carry on" else null, keyboard = KeyboardType.Number,
                         )
-                        Times(step, draft, parts, tried, ::put)
+                        Times(step, draft, parts, tried, put)
                         if (draft.steps.size > 1) QuietButton("Remove this part", glyph = Glyph.DELETE, colour = shades.bad) { onChange(draft.copy(steps = draft.steps.filterIndexed { at, _ -> at != place })) }
                     }
-                } else Times(step, draft, parts, tried, ::put)
+                } else Times(step, draft, parts, tried, put)
             }
             if (draft.changing) QuietButton("Add what comes next", glyph = Glyph.PLUS) {
                 onChange(draft.copy(steps = draft.steps + StepDraft(times = draft.steps.last().times.map { it.copy(id = io.github.itzaeksia.hygieia.medicine.newId(), since = 0) })))
@@ -244,7 +245,7 @@ private fun Times(step: StepDraft, draft: Draft, parts: List<Part>, tried: Boole
     val shades = LocalShades.current
     var picking by remember { mutableStateOf<Long?>(null) }
     for (time in step.times) {
-        fun put(new: TimeDraft) = onStep(step.copy(times = step.times.map { if (it.id == time.id) new else it }))
+        val put: (TimeDraft) -> kotlin.Unit = { new -> onStep(step.copy(times = step.times.map { if (it.id == time.id) new else it })) }
         Column(Modifier.fillMaxWidth().clip(CardShape).border(1.dp, shades.line, CardShape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Choices {
                 for (part in parts) Pill("${part.name} ${minuteWords(part.minute)}", part.id == time.partId) { put(time.copy(partId = part.id, minute = part.minute)) }

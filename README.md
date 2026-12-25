@@ -4,6 +4,12 @@ Medication reminders you can rely on, for Android. No ads, no account, no intern
 
 Hygieia was the Greek goddess of health. Said "hy-JEE-uh". The icon is the letter upsilon, the first in her Greek name, built from capsules.
 
+| Today | Ringing | Medicines | Look |
+| --- | --- | --- | --- |
+| ![Today, with each dose taken, not confirmed or still to come](docs/today.png) | ![An alarm ringing](docs/ringing.png) | ![The list of medicines](docs/medicines.png) | ![Choosing a theme](docs/look.png) |
+
+The medicines in these pictures are made up.
+
 > [!WARNING]
 > **This is an early test version.** Its alarms are still being proved on real phones, so keep your usual way of remembering as well.
 >

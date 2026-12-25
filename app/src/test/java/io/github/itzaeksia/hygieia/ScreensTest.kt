@@ -60,10 +60,8 @@ import io.github.itzaeksia.hygieia.theme.Palette
 import io.github.itzaeksia.hygieia.ui.CheckScreen
 import io.github.itzaeksia.hygieia.ui.DetailScreen
 import io.github.itzaeksia.hygieia.ui.Doing
-import io.github.itzaeksia.hygieia.ui.DoseDialog
 import io.github.itzaeksia.hygieia.ui.EditScreen
 import io.github.itzaeksia.hygieia.ui.HistoryScreen
-import io.github.itzaeksia.hygieia.ui.LogDialog
 import io.github.itzaeksia.hygieia.ui.LogScreen
 import io.github.itzaeksia.hygieia.ui.LookScreen
 import io.github.itzaeksia.hygieia.ui.MedicinesScreen
@@ -87,6 +85,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
+/** Pop-ups with a text box never settle here, so DialogsTest covers those on an emulator. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w412dp-h892dp-xhdpi", application = android.app.Application::class)
@@ -207,6 +206,8 @@ class ScreensTest {
         val course = assertNotNull(saved).toCourse(1, 1)
         assertEquals(listOf<Long?>(3, 1), course.times.map { it.partId })
         assertEquals(Loudness.VIBRATE, course.medicine.loudness)
+        // Choosing a time once wiped a name that had just been typed.
+        assertEquals("Examplin", course.medicine.name)
     }
 
     @Test
@@ -223,23 +224,6 @@ class ScreensTest {
     @Test
     fun history() = show("history", theme(Palette.POSEIDON)) {
         HistoryScreen(listOf(day, day.minusDays(1)).map { it to lines(it, courses, planner, earlier, State(), eight + 2 * hour).filter { line -> line.standing != Standing.COMING } }, courses, day, eight + 2 * hour, zone, {}, {})
-    }
-
-    @Test
-    fun notSureNeverSaysToTakeAnother() {
-        val line = lines(day, courses, planner, earlier, State(), eight + 2 * hour).first { it.standing == Standing.UNCONFIRMED }
-        show("dose") { DoseDialog(line, courses, eight + 2 * hour, zone, { null }, { _, _ -> }, {}, {}, {}) }
-        rule.onNodeWithText("I'm not sure").performScrollTo().performClick()
-        rule.onNodeWithText("ask a pharmacist", substring = true).assertExists()
-    }
-
-    @Test
-    fun loggingTwiceSaysSo() {
-        var logged = 0L
-        show("log-again") { LogDialog(courses[4].medicine, listOf(eight), eight, eight + 2 * hour, zone, { null }, { amount, _, _ -> logged = amount }, {}) }
-        rule.onNodeWithText("Already logged today, at 08:00.").assertExists()
-        rule.onNodeWithText("Log another").performClick()
-        assertEquals(1_000, logged)
     }
 
     @Test fun look() = show("look") { LookScreen(Settings(font = ReadingFont.ATKINSON), {}, {}) }

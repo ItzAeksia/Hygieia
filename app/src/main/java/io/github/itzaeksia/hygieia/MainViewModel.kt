@@ -23,6 +23,8 @@ import io.github.itzaeksia.hygieia.medicine.Planner
 import io.github.itzaeksia.hygieia.medicine.Record
 import io.github.itzaeksia.hygieia.medicine.Said
 import io.github.itzaeksia.hygieia.medicine.Status
+import io.github.itzaeksia.hygieia.medicine.StepDraft
+import io.github.itzaeksia.hygieia.medicine.TimeDraft
 import io.github.itzaeksia.hygieia.medicine.leftBehind
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -167,7 +169,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (before.hideNames != after.hideNames) centre.update(again = true)
     }
 
-    fun add() = edit(Draft(start = today))
+    fun add() = edit(Draft(start = today, steps = listOf(StepDraft(times = listOf(parts.firstOrNull()?.let { TimeDraft(minute = it.minute, partId = it.id) } ?: TimeDraft())))))
 
     fun edit(course: Course) = edit(Draft.of(course))
 
