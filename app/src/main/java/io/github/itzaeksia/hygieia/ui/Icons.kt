@@ -41,6 +41,7 @@ enum class Glyph(private val lines: String) {
     QUESTION("M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5Z M9.7 9.7A2.3 2.3 0 1 1 12 12.3V13.5 M12 16.4V16.5"),
 
     PILL("M8.5 19A4.6 4.6 0 0 1 5 11.2L11.2 5A4.6 4.6 0 0 1 19 11.2L12.8 17.4A4.6 4.6 0 0 1 8.5 19Z M8.4 8L16 15"),
+    GUMMY("M6.1 8.05A2.5 2.5 0 1 1 9.2 5.57 M14.8 5.57A2.5 2.5 0 1 1 17.9 8.05 M12 5A7.2 7.2 0 1 0 12 19.4A7.2 7.2 0 1 0 12 5Z M9.4 10.8V10.9 M14.6 10.8V10.9 M10 14.6A2.6 2.6 0 0 0 14 14.6"),
     BOTTLE("M9 3.5H15V7L17 9.5V20.5H7V9.5L9 7Z M7 13H17 M7 17H17"),
     INHALER("M7 4H13V11L19.5 13V18.5H11.5L7 11Z M7 7H13"),
     SYRINGE("M17 3.5L20.5 7 M18.7 5.3L16 8 M13 6L18 11L10 19L5 14Z M7.5 16.5L3.5 20.5 M11 11L12.5 12.5"),
@@ -66,6 +67,7 @@ enum class Glyph(private val lines: String) {
 val Form.glyph: Glyph
     get() = when (this) {
         Form.TABLET, Form.CAPSULE -> Glyph.PILL
+        Form.GUMMY -> Glyph.GUMMY
         Form.LIQUID -> Glyph.BOTTLE
         Form.INHALER -> Glyph.INHALER
         Form.INJECTION -> Glyph.SYRINGE

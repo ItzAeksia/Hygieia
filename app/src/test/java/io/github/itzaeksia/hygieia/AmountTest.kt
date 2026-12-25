@@ -33,6 +33,8 @@ class AmountTest {
         assertEquals("½ tablet", Amount.words(500, Measure.TABLET))
         assertEquals("1½ tablets", Amount.words(1_500, Measure.TABLET))
         assertEquals("1.1 tablets", Amount.words(1_100, Measure.TABLET))
+        assertEquals("1 gummy", Amount.words(1_000, Measure.GUMMY))
+        assertEquals("2 gummies", Amount.words(2_000, Measure.GUMMY))
         assertEquals("2.5 ml", Amount.words(2_500, Measure.ML))
         assertEquals("0.5 ml", Amount.words(500, Measure.ML))
         assertEquals("2 patches", Amount.words(2_000, Measure.PATCH))

@@ -66,7 +66,7 @@ fun MedicinesScreen(courses: List<Course>, parts: List<Part>, today: LocalDate, 
     val shades = LocalShades.current
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = space) {
         item { Text("Medicines", Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 12.dp).semantics { heading() }, color = shades.text, style = MaterialTheme.typography.headlineLarge) }
-        if (courses.isEmpty()) item { EmptyScreen("No medicines yet", "Tablets, liquids, inhalers, injections, patches, drops and creams all work.", "Add the first one", onAdd) }
+        if (courses.isEmpty()) item { EmptyScreen("No medicines yet", "Tablets, gummies, liquids, inhalers, injections, patches, drops and creams all work.", "Add the first one", onAdd) }
         for (status in Status.entries) {
             val some = courses.filter { it.medicine.status == status }
             if (some.isEmpty()) continue

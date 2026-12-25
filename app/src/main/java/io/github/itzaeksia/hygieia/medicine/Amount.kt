@@ -57,6 +57,7 @@ object Amount {
 enum class Measure(val one: String, val many: String = one + "s", val cut: Boolean = false) {
     TABLET("tablet", cut = true),
     CAPSULE("capsule"),
+    GUMMY("gummy", "gummies", cut = true),
     ML("ml", "ml"),
     PUFF("puff"),
     INJECTION("injection"),
@@ -71,6 +72,7 @@ enum class Measure(val one: String, val many: String = one + "s", val cut: Boole
 enum class Form(val label: String, val units: List<Measure>) {
     TABLET("Tablet", listOf(Measure.TABLET)),
     CAPSULE("Capsule", listOf(Measure.CAPSULE)),
+    GUMMY("Gummy", listOf(Measure.GUMMY)),
     LIQUID("Liquid", listOf(Measure.ML, Measure.SACHET, Measure.DOSE)),
     INHALER("Inhaler", listOf(Measure.PUFF)),
     INJECTION("Injection", listOf(Measure.INJECTION, Measure.UNIT, Measure.ML)),
