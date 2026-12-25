@@ -42,11 +42,21 @@ if [ "${1:-}" = restart ]; then
     adb exec-out screencap -p > $out/ringing-before-unlock.png
     adb shell dumpsys activity activities | grep -m3 RingActivity
     adb shell input keyevent KEYCODE_VOLUME_DOWN
-    adb shell input keyevent KEYCODE_WAKEUP
-    adb shell wm dismiss-keyguard
-    sleep 2
-    adb shell input text 1234
-    adb shell input keyevent KEYCODE_ENTER
+    unlocked=no
+    for _ in $(seq 6); do
+      adb shell input keyevent KEYCODE_WAKEUP
+      adb shell input swipe 500 1500 500 300 200
+      sleep 2
+      adb shell input text 1234
+      adb shell input keyevent KEYCODE_ENTER
+      sleep 3
+      # Checking the PIN this way also opens the storage, as typing it does.
+      adb shell locksettings verify --old 1234
+      sleep 5
+      if adb shell dumpsys user | grep -q 'RUNNING_UNLOCKED'; then unlocked=yes; break; fi
+    done
+    echo "Unlocked: $unlocked"
+    # Time for Android to tell the app, and for the app to write down what happened.
     sleep 15
     written=no
     adb shell am instrument -w -e class $app.Restart#theDoseWasWrittenDown $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/after.txt
