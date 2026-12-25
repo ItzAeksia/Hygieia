@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.hygieia.SavedTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:58:02.160Z" hostname="runnervmee2he" time="0.344">
+  <properties/>
+  <testcase name="alarms from the first version still open" classname="io.github.itzaeksia.hygieia.SavedTest" time="0.049"/>
+  <testcase name="the log ignores repeats and lines cut short" classname="io.github.itzaeksia.hygieia.SavedTest" time="0.039"/>
+  <testcase name="everything comes back as it was" classname="io.github.itzaeksia.hygieia.SavedTest" time="0.053"/>
+  <testcase name="a damaged file is noticed and kept" classname="io.github.itzaeksia.hygieia.SavedTest" time="0.035"/>
+  <testcase name="the log stops growing" classname="io.github.itzaeksia.hygieia.SavedTest" time="0.166"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

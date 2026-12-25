@@ -1,0 +1,41 @@
+
+io.github.itzaeksia.hygieia.Restart:.
+
+Time: 0.62
+
+OK (1 test)
+
+
+Starting: Intent { cmp=io.github.itzaeksia.hygieia/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.itzaeksia.hygieia/.MainActivity
+TotalTime: 1295
+WaitTime: 1308
+Complete
+Alarm lines before restarting: 25
+Pin set to '1234'
+Back on at Fri Dec 25 08:17:44 UTC 2026
+Rang: yes at Fri Dec 25 08:23:00 UTC 2026
+    State: RUNNING_LOCKED
+Still locked: yes
+  * Task{f5f1afd #6 type=standard I=io.github.itzaeksia.hygieia/.RingActivity U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    mLastPausedActivity: ActivityRecord{26774356 u0 io.github.itzaeksia.hygieia/.RingActivity t6}
+    topResumedActivity=ActivityRecord{26774356 u0 io.github.itzaeksia.hygieia/.RingActivity t6}
+Lock credential verified successfully
+Unlocked: yes
+
+io.github.itzaeksia.hygieia.Restart:.
+
+Time: 0.958
+
+OK (1 test)
+
+
+Starting: Intent { cmp=io.github.itzaeksia.hygieia/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: io.github.itzaeksia.hygieia/.MainActivity
+WaitTime: 3095
+Complete
+RESULT rang=yes locked=yes written=yes

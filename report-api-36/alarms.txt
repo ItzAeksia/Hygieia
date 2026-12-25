@@ -1,0 +1,10 @@
+
+io.github.itzaeksia.hygieia.DialogsTest:...
+io.github.itzaeksia.hygieia.AlarmsTest:.....
+io.github.itzaeksia.hygieia.MedicinesTest:..
+
+Time: 136.262
+
+OK (10 tests)
+
+

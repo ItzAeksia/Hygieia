@@ -1,0 +1,150 @@
+12-25 08:14:26.199  2152  4326 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.itzaeksia.hygieia.test flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-25 08:14:26.201  2152  4333 I FontLog : Package io.github.itzaeksia.hygieia.test has no metadata [CONTEXT service_id=132 ]
+12-25 08:14:26.254  2152  4326 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://RwQdglKb_eA9ceJfz0yC-ygxM6HG6-I5dvOUF5L3ykWh7ardagcmTk9JLMsvmou87oMHgV5N_x6DbacETkFu2w==@io.github.itzaeksia.hygieia.test/ was not found. Marking affiliation data as stale...
+12-25 08:14:26.287  1756  4343 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.itzaeksia.hygieia.test flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-25 08:14:26.288  1756  4283 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.itzaeksia.hygieia.test flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-25 08:14:32.371  4532  4532 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:32.402  4532  4532 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 08:14:32.404  1638  4261 I ActivityManager: Force stopping io.github.itzaeksia.hygieia appid=10077 user=0: start instr
+12-25 08:14:32.415  1638  4261 I ActivityManager: Start proc 4542:io.github.itzaeksia.hygieia/u0a77 for added application io.github.itzaeksia.hygieia
+12-25 08:14:32.435  4542  4542 I AndroidJUnitRunner: newApplication io.github.itzaeksia.hygieia.HygieiaApp
+12-25 08:14:32.466  4542  4559 I TestRunner: started: notSureNeverSaysToTakeAnother(io.github.itzaeksia.hygieia.DialogsTest)
+12-25 08:14:32.565  1638  4261 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14008000 cmp=io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity} from uid 10077
+12-25 08:14:32.805  1638  1665 I ActivityManager: Displayed io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity: +227ms
+12-25 08:14:34.293  1638  3915 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} from uid 10077
+12-25 08:14:34.343  1638  1938 I ActivityManager: Start proc 4585:io.github.itzaeksia.hygieia.test/u0a78 for activity io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity
+12-25 08:14:34.769  4542  4559 I TestRunner: finished: notSureNeverSaysToTakeAnother(io.github.itzaeksia.hygieia.DialogsTest)
+12-25 08:14:34.770  4542  4559 I TestRunner: started: loggingTwiceSaysSo(io.github.itzaeksia.hygieia.DialogsTest)
+12-25 08:14:34.795  1638  2602 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity} from uid 10077
+12-25 08:14:34.926  1638  4027 W ActivityManager: Duplicate finish request for ActivityRecord{306781b u0 io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t7 f}
+12-25 08:14:35.310  1638  1665 I ActivityManager: Displayed io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity: +328ms (total +977ms)
+12-25 08:14:36.798  1638  3161 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} from uid 10077
+12-25 08:14:37.396  1638  1700 I WindowManager: Failed to capture screenshot of Token{6851852 ActivityRecord{b8f84dd u0 io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t9 f}} appWin=Window{79bf44e u0 io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} drawState=4
+12-25 08:14:37.828  1401  1433 E SurfaceFlinger: Failed to find layer (io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity#0) in layer parent (no-parent).
+12-25 08:14:37.831  4542  4559 I TestRunner: finished: loggingTwiceSaysSo(io.github.itzaeksia.hygieia.DialogsTest)
+12-25 08:14:37.833  4542  4559 I TestRunner: started: takenEarlierUsesTheTimePicked(io.github.itzaeksia.hygieia.DialogsTest)
+12-25 08:14:37.844  1638  4360 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity} from uid 10077
+12-25 08:14:38.030  1638  1665 I ActivityManager: Displayed io.github.itzaeksia.hygieia/androidx.activity.ComponentActivity: +159ms
+12-25 08:14:38.557  4542  4645 D ProfileInstaller: Installing profile for io.github.itzaeksia.hygieia
+12-25 08:14:39.171  1638  2602 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} from uid 10077
+12-25 08:14:39.892  1638  1700 I WindowManager: Failed to capture screenshot of Token{543bb21 ActivityRecord{5d0c588 u0 io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t11 f}} appWin=Window{b0a2cd u0 io.github.itzaeksia.hygieia.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} drawState=4
+12-25 08:14:40.330  4542  4559 I TestRunner: finished: takenEarlierUsesTheTimePicked(io.github.itzaeksia.hygieia.DialogsTest)
+12-25 08:14:40.334  4542  4559 I TestRunner: started: swipingItAwayStopsTheSoundButNotTheQuestion(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:14:40.449  4665  4665 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:40.494  4665  4665 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:14:40.495  4665  4665 D AndroidRuntime: Shutting down VM
+12-25 08:14:40.497  4665  4673 I AndroidRuntime: NOTE: attach of thread 'Binder:4665_2' failed
+12-25 08:14:40.599  4675  4675 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:40.642  4675  4675 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-25 08:14:40.643  4675  4675 D AndroidRuntime: Shutting down VM
+12-25 08:14:44.054  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:14:44.117  1511  1511 I keystore: del USRPKEY_hygieia.master.v1 10077
+12-25 08:14:44.119  1511  1511 I keystore: del USRSKEY_hygieia.master.v1 10077
+12-25 08:14:44.119  1511  1511 I keystore: del USRCERT_hygieia.master.v1 10077
+12-25 08:14:44.119  1511  1511 I keystore: del CACERT_hygieia.master.v1 10077
+12-25 08:14:44.801  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:14:44.941  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|220350684|null|10077,booleanState
+12-25 08:14:45.135  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|220350684|null|10077,booleanState
+12-25 08:14:45.540  4542  4559 I TestRunner: finished: swipingItAwayStopsTheSoundButNotTheQuestion(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:14:45.541  4542  4559 I TestRunner: started: itOpensOverTheLockScreen(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:14:45.625  4725  4725 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:45.658  4725  4725 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:14:45.659  4725  4725 D AndroidRuntime: Shutting down VM
+12-25 08:14:45.661  4725  4734 I AndroidRuntime: NOTE: attach of thread 'Binder:4725_2' failed
+12-25 08:14:45.747  4736  4736 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:45.776  4736  4736 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-25 08:14:45.777  4736  4736 D AndroidRuntime: Shutting down VM
+12-25 08:14:45.883  4745  4745 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:45.915  4745  4745 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:14:45.931  4745  4745 D AndroidRuntime: Shutting down VM
+12-25 08:14:46.307  1638  1784 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.itzaeksia.hygieia/.RingActivity} from uid 10077
+12-25 08:14:46.320  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: PRE_ON_CREATE
+12-25 08:14:46.323  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: CREATED
+12-25 08:14:46.323  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: STARTED
+12-25 08:14:46.324  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: RESUMED
+12-25 08:14:46.326  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: PAUSED
+12-25 08:14:46.384  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: STOPPED
+12-25 08:14:46.527  1638  2449 I ActivityManager: Activity reported stop, but no longer stopping: ActivityRecord{fe5b389 u0 io.github.itzaeksia.hygieia/.RingActivity t12 f}
+12-25 08:14:46.529  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5b34722 in: DESTROYED
+12-25 08:14:53.027  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:14:53.044  1638  4254 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.itzaeksia.hygieia/.RingActivity} from uid 10077
+12-25 08:14:53.051  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: PRE_ON_CREATE
+12-25 08:14:53.055  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: CREATED
+12-25 08:14:53.055  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: STARTED
+12-25 08:14:53.056  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: RESUMED
+12-25 08:14:53.063  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: PAUSED
+12-25 08:14:53.088  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:14:53.155  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: STOPPED
+12-25 08:14:53.302  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: RESTARTED
+12-25 08:14:53.304  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: STARTED
+12-25 08:14:53.305  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: RESUMED
+12-25 08:14:56.554  4789  4789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:56.582  4789  4789 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:14:56.751  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|220350693|null|10077,booleanState
+12-25 08:14:56.765  4789  4789 D AndroidRuntime: Shutting down VM
+12-25 08:14:56.767  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: PAUSED
+12-25 08:14:56.908  4542  4559 I TestRunner: finished: itOpensOverTheLockScreen(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:14:57.109  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: STOPPED
+12-25 08:14:57.111  4542  4559 I TestRunner: started: itRingsOnTimeWhenThePhoneIsDeepAsleep(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:14:57.143  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@5fee144 in: DESTROYED
+12-25 08:14:57.309  4814  4814 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:57.339  4814  4814 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:14:57.342  4814  4814 D AndroidRuntime: Shutting down VM
+12-25 08:14:57.450  4825  4825 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:57.502  4825  4825 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-25 08:14:57.502  4825  4825 D AndroidRuntime: Shutting down VM
+12-25 08:14:57.602  4835  4835 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:14:57.631  4835  4835 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:14:57.634  4835  4835 D AndroidRuntime: Shutting down VM
+12-25 08:15:20.025  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:15:20.042  1638  4234 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.itzaeksia.hygieia/.RingActivity} from uid 10077
+12-25 08:15:20.061  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:15:20.067  1638  4262 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.itzaeksia.hygieia/.RingActivity} from uid 10077
+12-25 08:15:20.090  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: PRE_ON_CREATE
+12-25 08:15:20.092  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: CREATED
+12-25 08:15:20.093  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: STARTED
+12-25 08:15:20.093  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: RESUMED
+12-25 08:15:20.096  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: PAUSED
+12-25 08:15:20.172  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: STOPPED
+12-25 08:15:20.195  4542  4562 I chatty  : uid=10077(u0_a77) io.github.itzaeksia.hygieia identical 1 line
+12-25 08:15:20.294  4542  4559 I TestRunner: finished: itRingsOnTimeWhenThePhoneIsDeepAsleep(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:15:20.295  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: RESTARTED
+12-25 08:15:20.296  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: STARTED
+12-25 08:15:20.297  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: RESUMED
+12-25 08:15:20.349  4542  4542 I MonitoringInstr: Finishing activity: io.github.itzaeksia.hygieia.RingActivity@91cd9a
+12-25 08:15:20.359  1638  4095 W ActivityManager: Duplicate finish request for ActivityRecord{40c13d3 u0 io.github.itzaeksia.hygieia/.RingActivity t14 f}
+12-25 08:15:20.359  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: PAUSED
+12-25 08:15:20.573  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: STOPPED
+12-25 08:15:20.575  4542  4542 D LifecycleMonitor: Lifecycle status change: io.github.itzaeksia.hygieia.RingActivity@91cd9a in: DESTROYED
+12-25 08:15:20.603  4542  4559 I TestRunner: started: aLoudAlarmRingsUntilItsAnswered(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:15:20.836  4945  4945 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:15:20.890  4945  4945 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:15:20.892  4945  4945 D AndroidRuntime: Shutting down VM
+12-25 08:15:21.058  4969  4969 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:15:21.116  4969  4969 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-25 08:15:21.117  4969  4969 D AndroidRuntime: Shutting down VM
+12-25 08:15:25.025  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:15:25.093  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:15:25.392  4542  4559 I TestRunner: finished: aLoudAlarmRingsUntilItsAnswered(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:15:25.393  4542  4559 I TestRunner: started: aGentleOneIsANotificationWithNoRinging(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:15:25.485  5003  5003 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:15:25.517  5003  5003 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 08:15:25.519  5003  5003 D AndroidRuntime: Shutting down VM
+12-25 08:15:25.613  5013  5013 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 08:15:25.643  5013  5013 D AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+12-25 08:15:25.643  5013  5013 D AndroidRuntime: Shutting down VM
+12-25 08:15:25.644  5013  5020 I AndroidRuntime: NOTE: attach of thread 'Binder:5013_1' failed
+12-25 08:15:29.014  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|220350729|null|10077,booleanState
+12-25 08:15:31.262  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|220350729|null|10077,booleanState
+12-25 08:15:31.480  4542  4559 I TestRunner: finished: aGentleOneIsANotificationWithNoRinging(io.github.itzaeksia.hygieia.AlarmsTest)
+12-25 08:15:31.481  4542  4559 I TestRunner: started: theDatabaseIsReallyEncrypted(io.github.itzaeksia.hygieia.MedicinesTest)
+12-25 08:15:31.549  4542  4559 I TestRunner: finished: theDatabaseIsReallyEncrypted(io.github.itzaeksia.hygieia.MedicinesTest)
+12-25 08:15:31.550  4542  4559 I TestRunner: started: aMedicineRingsWithItsNameAndIsWrittenDown(io.github.itzaeksia.hygieia.MedicinesTest)
+12-25 08:16:00.039  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:16:00.150  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:16:00.264  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:16:00.335  1638  1638 D ZenLog  : disable_effects: 0|io.github.itzaeksia.hygieia|1|null|10077,booleanState
+12-25 08:16:00.581  4542  4559 I TestRunner: finished: aMedicineRingsWithItsNameAndIsWrittenDown(io.github.itzaeksia.hygieia.MedicinesTest)
+12-25 08:16:00.592  1638  4261 I ActivityManager: Force stopping io.github.itzaeksia.hygieia appid=10077 user=0: finished inst
+12-25 08:16:00.592  1638  4261 I ActivityManager: Killing 4542:io.github.itzaeksia.hygieia/u0a77 (adj 0): stop io.github.itzaeksia.hygieia
+12-25 08:16:00.598  4532  4532 D AndroidRuntime: Shutting down VM

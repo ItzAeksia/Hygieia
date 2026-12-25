@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.hygieia.PlannerTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:58:02.030Z" hostname="runnervmee2he" time="0.12">
+  <properties/>
+  <testcase name="one timed from another waits for it to be taken" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.02"/>
+  <testcase name="a clock set wrong and put right leaves nothing silent" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.017"/>
+  <testcase name="moving a part of the day moves its doses" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.006"/>
+  <testcase name="rings every day, and answering stops it" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.006"/>
+  <testcase name="taking it early means it never rings that day" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.005"/>
+  <testcase name="if the first is skipped or never answered, the second says it's waiting and nothing guesses a time" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.009"/>
+  <testcase name="pausing stops it asking, and nothing from the pause looks missed" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.002"/>
+  <testcase name="a changing dose follows its steps exactly and then ends" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.001"/>
+  <testcase name="chosen days, every few days, on and off, first and last days" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.003"/>
+  <testcase name="nothing can quietly lose the dose it's timed from" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.001"/>
+  <testcase name="flying west doesn't ask for the same dose twice" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.003"/>
+  <testcase name="the form checks itself and survives being saved and opened again" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.009"/>
+  <testcase name="quiet hours move only what's allowed to move" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.016"/>
+  <testcase name="moving a dose that's been taken doesn't make it due again" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.005"/>
+  <testcase name="took it at finds the right day" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.001"/>
+  <testcase name="a dose months away is still set" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.001"/>
+  <testcase name="a new medicine doesn't start with a missed dose" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.001"/>
+  <testcase name="following a dose taken late at night still belongs to the right day" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.006"/>
+  <testcase name="weeks without the database still ring, and it all catches up afterwards" classname="io.github.itzaeksia.hygieia.PlannerTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

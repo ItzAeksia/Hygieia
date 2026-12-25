@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.hygieia.DatabaseTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:57:57.034Z" hostname="runnervmee2he" time="4.924">
+  <properties/>
+  <testcase name="starts with one person and four parts of the day, once" classname="io.github.itzaeksia.hygieia.DatabaseTest" time="4.552"/>
+  <testcase name="editing a medicine keeps its history" classname="io.github.itzaeksia.hygieia.DatabaseTest" time="0.106"/>
+  <testcase name="what the alarms found out is written once, however often it's sent" classname="io.github.itzaeksia.hygieia.DatabaseTest" time="0.106"/>
+  <testcase name="one that was waiting becomes due, and impossible ones are dropped" classname="io.github.itzaeksia.hygieia.DatabaseTest" time="0.073"/>
+  <testcase name="extra doses on one day don't clash" classname="io.github.itzaeksia.hygieia.DatabaseTest" time="0.087"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[[Robolectric] WARN: Android SDK 36 requires Java 21 (have Java 17). Tests won't be run on SDK 36 unless explicitly requested.
+]]></system-err>
+</testsuite>

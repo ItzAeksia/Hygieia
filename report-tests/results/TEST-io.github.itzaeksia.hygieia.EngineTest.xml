@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.hygieia.EngineTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:58:01.962Z" hostname="runnervmee2he" time="0.059">
+  <properties/>
+  <testcase name="flying west doesn't ring the same day twice" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.028"/>
+  <testcase name="an ignored alarm rings four times, ten minutes apart, then waits as not confirmed" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="alarms a minute apart are answered separately" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="a clock corrected by seconds doesn't ring twice" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="silencing isn't an answer" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="midnight works on both sides" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="a clock set years ahead and put right doesn't silence anything" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="a gentle one makes four sounds and never rings" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="answering ends it, and it comes back the next day" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="in autumn a time that comes twice rings once" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="the overnight test only makes a note" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="a clock put back while waiting doesn't stretch the wait" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="in spring a time that's skipped rings as the clocks change" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="off for days, every missed day is in the log and only the last one waits" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="several wake-ups are set ahead, in order" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.0"/>
+  <testcase name="alarms at the same time are one" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="a one-off rings on its day only" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.0"/>
+  <testcase name="putting it off gives ten quiet minutes and a full set of rings" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.002"/>
+  <testcase name="flying east past a time shows it as missed" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="an unanswered day gives way to the next" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="switched on soon after, it rings late, and later than that it says it was missed" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.001"/>
+  <testcase name="losing a wake-up is caught at the next one" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.0"/>
+  <testcase name="restarting in the middle of ringing carries on" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.0"/>
+  <testcase name="a new alarm starts with its next time, never one that's gone" classname="io.github.itzaeksia.hygieia.EngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
