@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.service.notification.StatusBarNotification
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -77,6 +78,20 @@ class AlarmsTest {
     /** Whether an alarm sound is really playing, as Android sees it. */
     private fun sounding() = app.getSystemService(AudioManager::class.java).activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
 
+    /**
+     * Puts the phone to sleep and makes sure it stays that way. If the last test's alarm is still showing as
+     * a pop-up, Android opens it as the screen goes off, which wakes the phone again.
+     */
+    private fun sleepNow() {
+        val power = app.getSystemService(PowerManager::class.java)
+        repeat(10) {
+            shell("input keyevent KEYCODE_SLEEP")
+            Thread.sleep(3_000)
+            if (!power.isInteractive) return
+        }
+        throw AssertionError("The phone wouldn't go to sleep")
+    }
+
     private fun whats() = main { centre.history() }.map { it.what }
 
     @Before
@@ -144,8 +159,7 @@ class AlarmsTest {
 
     @Test
     fun itOpensOverTheLockScreen() {
-        shell("input keyevent KEYCODE_SLEEP")
-        Thread.sleep(2_000)
+        sleepNow()
         inSeconds(5, Loudness.LOUD)
         waitFor("the alarm") { note(Notices.RINGING) }
         waitFor("the full screen") { if (shell("dumpsys activity activities").lines().any { "RingActivity" in it && "esumed" in it }) true else null }
@@ -159,7 +173,7 @@ class AlarmsTest {
 
     @Test
     fun itRingsOnTimeWhenThePhoneIsDeepAsleep() {
-        shell("input keyevent KEYCODE_SLEEP")
+        sleepNow()
         shell("dumpsys battery unplug")
         shell("dumpsys deviceidle enable")
         // Checked before setting the alarm, since Android starts waking up once it knows one is close.
