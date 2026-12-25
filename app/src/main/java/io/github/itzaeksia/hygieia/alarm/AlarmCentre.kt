@@ -69,9 +69,9 @@ class AlarmCentre(private val app: HygieiaApp) {
     fun canBeExact() = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
 
     /**
-     * [notes] are things that just happened, for the log. [again] puts back a notification that was swiped away.
+     * [notes] are things that just happened, for the log. [again] is the due moment of a notification to put back, because it was swiped away.
      */
-    fun update(vararg notes: What, note: String = "", again: Boolean = false, change: (State, Long) -> Outcome = { state, _ -> Outcome(state) }) {
+    fun update(vararg notes: What, note: String = "", again: Long? = null, change: (State, Long) -> Outcome = { state, _ -> Outcome(state) }) {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val changed = change(current.value, now)
@@ -187,10 +187,9 @@ class AlarmCentre(private val app: HygieiaApp) {
 
     /** Swaps in a new month of doses, with what to call them. */
     fun plan(plan: List<Alarm>, named: Map<Long, Named>) {
-        val fresh = names.value != named
         names.value = named
         notices.names = named
-        update(again = fresh) { state, now -> Outcome(Engine.plan(state, plan, named.keys, now, ZoneId.systemDefault())) }
+        update { state, now -> Outcome(Engine.plan(state, plan, named.keys, now, ZoneId.systemDefault())) }
     }
 
     /** When everything has been deleted to start again. */
@@ -198,7 +197,7 @@ class AlarmCentre(private val app: HygieiaApp) {
 
     fun snooze(at: Long) = update { state, now -> Engine.snooze(state, at, now) }
 
-    fun silence(at: Long, how: String, again: Boolean = false) = update(again = again) { state, now -> Engine.silence(state, at, now, how) }
+    fun silence(at: Long, how: String, again: Boolean = false) = update(again = at.takeIf { again }) { state, now -> Engine.silence(state, at, now, how) }
 
     fun checked() = update { state, _ -> Outcome(state.copy(checkedOn = Build.FINGERPRINT)) }
 

@@ -12,6 +12,11 @@ adb logcat -c
 
 adb shell am instrument -w -e class $app.DialogsTest,$app.AlarmsTest,$app.MedicinesTest $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/alarms.txt
 grep -q '^OK (' $out/alarms.txt || result=1
+# If Android itself fell over, this says why. A restart would wipe it.
+if grep -q 'System has crashed' $out/alarms.txt; then
+  adb wait-for-device; sleep 20
+  { adb logcat -d -b crash; adb shell dumpsys dropbox --print system_server_crash; adb shell dumpsys dropbox --print system_server_watchdog; } 2>&1 | tail -c 60000 > $out/android-crash.txt
+fi
 for picture in ringing dialog-dose dialog-log dialog-time; do adb pull /data/local/tmp/$picture.png $out/$picture.png; done
 
 if [ "${1:-}" = restart ]; then

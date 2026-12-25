@@ -32,6 +32,12 @@ class Notices(private val app: Context) {
     /** What each one last said, so nothing is sent twice. Empty in a new process, so all are put back then. */
     private val shown = mutableMapOf<Int, String>()
 
+    /**
+     * Gentle ones that have made their sound, with when they'll sound again. Until then they stay as they
+     * are: moving one to the silent kind straight away would cut its sound off.
+     */
+    private val sounded = mutableMapOf<Int, Long?>()
+
     fun allowed() = manager.areNotificationsEnabled() &&
         (Build.VERSION.SDK_INT < 33 || app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
@@ -41,17 +47,21 @@ class Notices(private val app: Context) {
         return listOf(LOUD, GENTLE, QUIET).any { manager.getNotificationChannel(it)?.importance == NotificationManager.IMPORTANCE_NONE }
     }
 
-    fun show(groups: List<Group>, alert: Set<Long>, again: Boolean) {
+    fun show(groups: List<Group>, alert: Set<Long>, again: Long?) {
         makeChannels()
         val loudest = groups.firstOrNull { it.ringing }
         val wanted = groups.filter { it != loudest }.associateBy { id(it.at) }
         manager.activeNotifications.filter { it.tag == null }.map { it.id }.filter { it >= FIRST && it !in wanted }.forEach(manager::cancel)
         shown.keys.retainAll(wanted.keys)
+        sounded.keys.retainAll(wanted.keys)
+        if (again != null) sounded.remove(id(again))
         for ((id, group) in wanted) {
             val noisy = group.at in alert && !group.ringing
-            val channel = if (group.ringing) LOUD else if (noisy) GENTLE else QUIET
+            if (noisy) sounded[id] = group.next
+            val fresh = id in sounded && sounded[id] == group.next && !group.snoozed
+            val channel = if (group.ringing) LOUD else if (fresh) GENTLE else QUIET
             val words = "$channel ${group.status(ZoneId.systemDefault())} ${what(group)}"
-            if (shown[id] == words && !noisy && !again) continue
+            if (shown[id] == words && !noisy && again != group.at) continue
             shown[id] = words
             manager.notify(id, build(group, channel, noisy))
         }

@@ -166,7 +166,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         app.settings.change(edit)
         val after = settings.value
         if (before.quiet != after.quiet) app.keeper.soon()
-        if (before.hideNames != after.hideNames) centre.update(again = true)
+        if (before.hideNames != after.hideNames) centre.update()
     }
 
     fun add() = edit(Draft(start = today, steps = listOf(StepDraft(times = listOf(parts.firstOrNull()?.let { TimeDraft(minute = it.minute, partId = it.id) } ?: TimeDraft())))))

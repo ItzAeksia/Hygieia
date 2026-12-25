@@ -133,6 +133,10 @@ class AlarmsTest {
         val note = waitFor("the notification") { due() }
         assertEquals("gentle", note.notification.channelId)
         assertEquals(null, note(Notices.RINGING))
+        // The app checks itself again straight afterwards. That once swapped it for the silent kind mid-sound.
+        repeat(3) { main { centre.update() } }
+        Thread.sleep(2_000)
+        assertEquals("gentle", due()?.notification?.channelId)
         press(note, "In 10 min")
         waitFor("it to go quiet") { if (due()?.notification?.channelId == "waiting") true else null }
         assertTrue(main { centre.state.value.groups().single().snoozed })
