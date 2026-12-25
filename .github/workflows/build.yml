@@ -175,6 +175,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --prerelease --target "$GITHUB_SHA" --title "Hygieia $VERSION: alarm test" \
-            --notes "A plain test app for the alarms. It has no medicines yet, so don't rely on it for real ones. Run the reliability check first, then share the log after a few days."
+          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --prerelease --target "$GITHUB_SHA" --title "Hygieia $VERSION: medicines, early test" \
+            --notes "Medicines, schedules and a record of what you took. The alarms are still being tested, so keep your usual way of remembering too. Update over 0.1.0 to keep your test alarms and log."
           gh release upload "v$VERSION" "Hygieia-$VERSION.apk" --clobber

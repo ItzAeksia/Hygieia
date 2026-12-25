@@ -18,13 +18,27 @@ import android.os.Vibrator
 import android.provider.Settings
 import io.github.itzaeksia.hygieia.R
 import io.github.itzaeksia.hygieia.engine.Group
+import io.github.itzaeksia.hygieia.engine.Loudness
 import io.github.itzaeksia.hygieia.engine.groups
+
+/** The sounds that come with the app. The number is what's saved, so the order can't change. */
+enum class Sound(val label: String, val file: Int) {
+    CHIME("Chime", R.raw.chime),
+    HARP("Harp", R.raw.harp),
+    BELL("Bell", R.raw.bell),
+    MARIMBA("Marimba", R.raw.marimba);
+
+    companion object {
+        fun of(number: Int): Sound = entries.getOrElse(number) { CHIME }
+    }
+}
 
 /** Makes the noise for loud alarms. Runs only while something rings. */
 class RingService : Service() {
     private val hands = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private var started = 0L
+    private var loudFrom = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -58,16 +72,23 @@ class RingService : Service() {
             // The phone won't let it stay. Ringing for as long as it's allowed beats closing in silence.
             centre.notices.fallback(loud)
         }
-        if (player == null) noise()
+        if (started == 0L) {
+            started = SystemClock.elapsedRealtime()
+            buzz()
+        }
+        // One that only vibrates can be joined by one with a sound.
+        val heard = centre.state.value.dues.firstOrNull { it.until != null && it.loudness == Loudness.LOUD }
+        if (heard != null && player == null) {
+            loudFrom = SystemClock.elapsedRealtime()
+            // The app's own sound, since a chosen ringtone may be locked away until the phone is unlocked.
+            player = play(Uri.parse("android.resource://$packageName/${Sound.of(heard.sound).file}")) ?: play(Settings.System.DEFAULT_ALARM_ALERT_URI)
+        } else if (heard == null) hush()
         louder()
         // Stops it after five minutes. The next ring is already set as an alarm of its own.
         hands.postDelayed({ centre.update() }, (loud.until!! - System.currentTimeMillis()).coerceAtLeast(0) + 50)
     }
 
-    private fun noise() {
-        started = SystemClock.elapsedRealtime()
-        // The app's own sound, since a chosen ringtone may be locked away until the phone is unlocked.
-        player = play(Uri.parse("android.resource://$packageName/${R.raw.chime}")) ?: play(Settings.System.DEFAULT_ALARM_ALERT_URI)
+    private fun buzz() {
         val pattern = longArrayOf(0, 500, 700, 500, 2_300)
         @Suppress("DEPRECATION")
         getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(pattern, 0), ALARM)
@@ -93,16 +114,21 @@ class RingService : Service() {
 
     /** Starts gently and reaches full volume after 40 seconds. Stays low during a call, since it's by your ear. */
     private fun louder() {
-        val part = ((SystemClock.elapsedRealtime() - started) / 40_000f).coerceIn(QUIETEST, 1f)
+        val part = ((SystemClock.elapsedRealtime() - loudFrom) / 40_000f).coerceIn(QUIETEST, 1f)
         val calling = getSystemService(AudioManager::class.java).mode.let { it == AudioManager.MODE_IN_CALL || it == AudioManager.MODE_IN_COMMUNICATION }
         val volume = if (calling) QUIETEST else part
         player?.setVolume(volume, volume)
         hands.postDelayed(::louder, 1_000)
     }
 
-    private fun quiet() {
+    private fun hush() {
         player?.release()
         player = null
+    }
+
+    private fun quiet() {
+        hush()
+        started = 0L
         getSystemService(Vibrator::class.java)?.cancel()
     }
 

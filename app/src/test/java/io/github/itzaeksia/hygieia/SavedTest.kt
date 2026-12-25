@@ -4,7 +4,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.itzaeksia.hygieia.alarm.Log
 import io.github.itzaeksia.hygieia.alarm.Store
 import io.github.itzaeksia.hygieia.engine.Alarm
+import io.github.itzaeksia.hygieia.engine.Answer
 import io.github.itzaeksia.hygieia.engine.Due
+import io.github.itzaeksia.hygieia.engine.Fact
 import io.github.itzaeksia.hygieia.engine.Event
 import io.github.itzaeksia.hygieia.engine.Loudness
 import io.github.itzaeksia.hygieia.engine.State
@@ -29,10 +31,12 @@ class SavedTest {
     private val state = State(
         listOf(
             Alarm(5, LocalTime.of(8, 0), Loudness.LOUD, null, LocalDate.of(2026, 12, 24), 12),
+            Alarm(77, LocalTime.of(0, 20), Loudness.VIBRATE, LocalDate.of(2026, 12, 25), dose = true, day = LocalDate.of(2026, 12, 24), sound = 2),
             Alarm(6, LocalTime.of(23, 59, 7), Loudness.GENTLE, LocalDate.of(2027, 1, 2), LocalDate.of(2026, 12, 23)),
         ),
-        listOf(Due(5, 100, Loudness.LOUD, 2, 300, null, true), Due(9, 101, Loudness.GENTLE)),
-        listOf(Event(1, What.RANG, 100, 99, "a \"note\"\n", 4), Event(2, What.CLOCK)), 4, "phone",
+        listOf(Due(5, 100, Loudness.LOUD, 2, 300, null, true), Due(9, 101, Loudness.GENTLE, dose = true, day = LocalDate.of(2026, 12, 24), sound = 1)),
+        listOf(Event(1, What.RANG, 100, 99, "a \"note\"\n", 4), Event(2, What.CLOCK)), 4,
+        listOf(Fact(77, LocalDate.of(2026, 12, 24), null, 5, 6, 1), Fact(77, LocalDate.of(2026, 12, 24), Answer.TAKEN, 7, 8, 2)), 2, "phone",
     )
 
     @Test
@@ -41,6 +45,17 @@ class SavedTest {
         assertEquals(State(), Store(file).read())
         Store(file).write(state)
         assertEquals(state, Store(file).read())
+    }
+
+    /** A file exactly as version 0.1.0 wrote it. Alarms being tested mustn't be lost by updating. */
+    @Test
+    fun `alarms from the first version still open`() {
+        val old = """{"version":1,"alarms":[{"id":5,"time":"08:00","loudness":"LOUD","doneThrough":20811,"doneAt":12}],"dues":[{"alarm":5,"at":100,"loudness":"LOUD","rings":2,"next":300,"snoozed":false}],"events":[],"lastNumber":4,"checkedOn":"phone"}"""
+        val file = File(folder.root, "alarms.json").apply { writeText(old) }
+        val read = Store(file).read()!!
+        assertEquals(Alarm(5, LocalTime.of(8, 0), Loudness.LOUD, null, LocalDate.ofEpochDay(20811), 12), read.alarms.single())
+        assertEquals(Due(5, 100, Loudness.LOUD, 2, null, 300), read.dues.single())
+        assertTrue(read.facts.isEmpty())
     }
 
     @Test

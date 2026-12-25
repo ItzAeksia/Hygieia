@@ -10,13 +10,13 @@ adb install -r -g app-debug-androidTest.apk
 adb shell appops set $app SCHEDULE_EXACT_ALARM allow 2>/dev/null
 adb logcat -c
 
-adb shell am instrument -w -e class $app.AlarmsTest $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/alarms.txt
+adb shell am instrument -w -e class $app.AlarmsTest,$app.MedicinesTest $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/alarms.txt
 grep -q '^OK (' $out/alarms.txt || result=1
 adb pull /data/local/tmp/ringing.png $out/ringing.png
 
 if [ "${1:-}" = restart ]; then
   {
-    adb shell am instrument -w -e class $app.BeforeRestart $app.test/androidx.test.runner.AndroidJUnitRunner
+    adb shell am instrument -w -e class $app.Restart#addAMedicine $app.test/androidx.test.runner.AndroidJUnitRunner
     # The test runner force stops the app when it ends, so open it once, as a person would.
     adb shell am start -W -n $app/.MainActivity
     sleep 5
@@ -41,9 +41,22 @@ if [ "${1:-}" = restart ]; then
     sleep 5
     adb exec-out screencap -p > $out/ringing-before-unlock.png
     adb shell dumpsys activity activities | grep -m3 RingActivity
-    echo "RESULT rang=$rang locked=$locked"
+    adb shell input keyevent KEYCODE_VOLUME_DOWN
+    adb shell input keyevent KEYCODE_WAKEUP
+    adb shell wm dismiss-keyguard
+    sleep 2
+    adb shell input text 1234
+    adb shell input keyevent KEYCODE_ENTER
+    sleep 15
+    written=no
+    adb shell am instrument -w -e class $app.Restart#theDoseWasWrittenDown $app.test/androidx.test.runner.AndroidJUnitRunner | tee $out/after.txt
+    grep -q '^OK (' $out/after.txt && written=yes
+    adb shell am start -W -n $app/.MainActivity
+    sleep 4
+    adb exec-out screencap -p > $out/after-unlock.png
+    echo "RESULT rang=$rang locked=$locked written=$written"
   } 2>&1 | tee $out/restart.txt
-  grep -q 'RESULT rang=yes locked=yes' $out/restart.txt || result=1
+  grep -q 'RESULT rang=yes locked=yes written=yes' $out/restart.txt || result=1
 fi
 
 adb logcat -d -b crash > $out/crashes.txt

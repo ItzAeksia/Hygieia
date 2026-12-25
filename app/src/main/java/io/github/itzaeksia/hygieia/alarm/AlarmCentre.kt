@@ -43,6 +43,12 @@ class AlarmCentre(private val app: HygieiaApp) {
     private val awake = app.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hygieia:ringing").apply { setReferenceCounted(false) }
     val notices = Notices(app)
 
+    /** Told when there's something for the encrypted database, on the main thread. */
+    var onFacts: () -> Unit = {}
+
+    /** What each dose is called. Only known once the phone is unlocked and the database is open. */
+    val names = MutableStateFlow<Map<Long, Named>>(emptyMap())
+
     private val current: MutableStateFlow<State>
     val state: StateFlow<State> get() = current
 
@@ -80,6 +86,7 @@ class AlarmCentre(private val app: HygieiaApp) {
         if (refused != null) notices.fallback(refused)
         setAlarms(state, now, zone)
         save(state)
+        if (state.facts.isNotEmpty()) onFacts()
     }
 
     private fun save(state: State) {
@@ -171,7 +178,23 @@ class AlarmCentre(private val app: HygieiaApp) {
         Outcome(state.copy(alarms = state.alarms.filter { it.id != alarm.id }), listOf(Event(now, What.DELETED, note = alarm.words())))
     }
 
-    fun answer(at: Long, answer: Answer) = update { state, now -> Engine.answer(state, at, answer, now) }
+    fun answer(at: Long, answer: Answer, only: Set<Long>? = null) = update { state, now -> Engine.answer(state, at, answer, now, only) }
+
+    fun settle(time: Long, day: LocalDate, answer: Answer, taken: Long) = update { state, now -> Engine.settle(state, time, day, answer, taken, now) }
+
+    /** The database has these now. */
+    fun forget(upTo: Long) = update { state, _ -> Outcome(state.copy(facts = state.facts.filter { it.number > upTo })) }
+
+    /** Swaps in a new month of doses, with what to call them. */
+    fun plan(plan: List<Alarm>, named: Map<Long, Named>) {
+        val fresh = names.value != named
+        names.value = named
+        notices.names = named
+        update(again = fresh) { state, now -> Outcome(Engine.plan(state, plan, named.keys, now, ZoneId.systemDefault())) }
+    }
+
+    /** When everything has been deleted to start again. */
+    fun dropDoses() = update { state, _ -> Outcome(state.copy(alarms = state.alarms.filter { !it.dose }, dues = state.dues.filter { !it.dose }, facts = emptyList())) }
 
     fun snooze(at: Long) = update { state, now -> Engine.snooze(state, at, now) }
 
@@ -189,10 +212,14 @@ class AlarmCentre(private val app: HygieiaApp) {
     }
 }
 
+/** A dose as it's shown to people. */
+data class Named(val name: String, val amount: String, val medicine: Long)
+
 fun Alarm.words(): String {
     val clock = if (time.second == 0) "$time" else "%02d:%02d".format(Locale.UK, time.hour, time.minute)
     val kind = when (loudness) {
         Loudness.LOUD -> "loud"
+        Loudness.VIBRATE -> "vibration only"
         Loudness.GENTLE -> "gentle"
         Loudness.SILENT -> "overnight test"
     }

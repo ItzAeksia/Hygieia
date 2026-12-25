@@ -23,6 +23,12 @@ import java.time.ZoneId
 class Notices(private val app: Context) {
     private val manager = app.getSystemService(NotificationManager::class.java)
 
+    /** What each dose is called, once known. */
+    var names: Map<Long, Named> = emptyMap()
+
+    /** Whether names are left out of notifications. */
+    var hide: () -> Boolean = { false }
+
     /** What each one last said, so nothing is sent twice. Empty in a new process, so all are put back then. */
     private val shown = mutableMapOf<Int, String>()
 
@@ -39,12 +45,12 @@ class Notices(private val app: Context) {
         makeChannels()
         val loudest = groups.firstOrNull { it.ringing }
         val wanted = groups.filter { it != loudest }.associateBy { id(it.at) }
-        manager.activeNotifications.map { it.id }.filter { it >= FIRST && it !in wanted }.forEach(manager::cancel)
+        manager.activeNotifications.filter { it.tag == null }.map { it.id }.filter { it >= FIRST && it !in wanted }.forEach(manager::cancel)
         shown.keys.retainAll(wanted.keys)
         for ((id, group) in wanted) {
             val noisy = group.at in alert && !group.ringing
             val channel = if (group.ringing) LOUD else if (noisy) GENTLE else QUIET
-            val words = "$channel ${group.status(ZoneId.systemDefault())}"
+            val words = "$channel ${group.status(ZoneId.systemDefault())} ${what(group)}"
             if (shown[id] == words && !noisy && !again) continue
             shown[id] = words
             manager.notify(id, build(group, channel, noisy))
@@ -66,14 +72,19 @@ class Notices(private val app: Context) {
         val now = System.currentTimeMillis()
         val open = Intent(app, if (group.ringing) RingActivity::class.java else MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val opening = PendingIntent.getActivity(app, if (group.ringing) 1 else 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val count = if (group.dues.size > 1) " (${group.dues.size} alarms)" else ""
+        val what = what(group)
+        val question = if (noisy) "Did you take it?" else group.status(zone)
+        val text = if (what == null) question else "$what\n$question"
         val builder = Notification.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF7F4FF0.toInt())
-            .setContentTitle("Due at ${nearClock(group.at, now, zone)}$count")
-            .setContentText(if (noisy) "Did you take it?" else group.status(zone))
+            .setContentTitle("Due at ${nearClock(group.at, now, zone)}")
+            .setContentText(text.replace("\n", ". "))
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setCategory(Notification.CATEGORY_ALARM)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            // On the lock screen the phone's own setting decides. If it hides things, this is all it shows.
+            .setVisibility(if (what == null) Notification.VISIBILITY_PUBLIC else Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(Notification.Builder(app, channel).setSmallIcon(R.drawable.ic_notification).setContentTitle("Due at ${nearClock(group.at, now, zone)}").setContentText(question).build())
             .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(!noisy)
@@ -86,6 +97,31 @@ class Notices(private val app: Context) {
         if (group.ringing) builder.setFullScreenIntent(opening, true)
         if (Build.VERSION.SDK_INT >= 31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         return builder.build()
+    }
+
+    /** The medicines in a group, or how many there are if names are hidden or not known yet. */
+    private fun what(group: Group): String? {
+        val doses = group.dues.filter { it.dose }
+        val known = doses.mapNotNull { names[it.alarm] }
+        return when {
+            doses.isEmpty() -> "Test alarm"
+            !hide() && known.size == doses.size -> known.joinToString("\n") { "${it.name}, ${it.amount}" }
+            doses.size > 1 -> "${doses.size} medicines"
+            else -> null
+        }
+    }
+
+    /** A dose that's timed from another one that was skipped or never confirmed. */
+    fun waiting(time: Long, name: String, first: String, gap: String) {
+        makeChannels()
+        val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val text = if (hide()) "It's timed from another one that you haven't confirmed." else "It's $gap after $first, which you haven't confirmed taking."
+        manager.notify(
+            "waiting", (time % Int.MAX_VALUE).toInt(),
+            Notification.Builder(app, GENTLE).setSmallIcon(R.drawable.ic_notification).setColor(0xFF7F4FF0.toInt())
+                .setContentTitle(if (hide()) "A medicine is waiting" else "$name is waiting").setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+                .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(true).build(),
+        )
     }
 
     private fun action(label: String, what: String, at: Long) = Notification.Action.Builder(null, label, button(what, at)).build()

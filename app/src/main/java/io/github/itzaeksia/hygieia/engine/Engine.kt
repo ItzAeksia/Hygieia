@@ -15,6 +15,9 @@ const val MOST_RINGS = 4
 /** An alarm found later than this, because the phone was off, is shown as missed and doesn't ring. */
 const val TOO_LATE = 30 * MINUTE
 
+/** An unanswered dose stops asking after a day. It stays "not confirmed" in the history. */
+private const val GIVE_UP = 24 * 60 * MINUTE
+
 /** A clock put back by less than this is only a correction, so nothing rings twice. */
 private const val CORRECTION = 60 * MINUTE
 
@@ -53,6 +56,7 @@ object Engine {
     fun check(before: State, now: Long, zone: ZoneId): Outcome {
         val events = mutableListOf<Event>()
         val alert = mutableSetOf<Long>()
+        val facts = mutableListOf<Fact>()
 
         fun ring(due: Due, planned: Long, again: Boolean): Due {
             val rings = due.rings + 1
@@ -60,12 +64,14 @@ object Engine {
             alert += due.at
             val next = if (rings < MOST_RINGS) now + RING_EVERY else null
             // A gentle one makes its sound once, so there's no five minutes to wait for.
-            val until = if (due.loudness == Loudness.LOUD) now + RING_FOR else null
+            val until = if (due.loudness.rings) now + RING_FOR else null
             if (until == null && next == null) events += Event(now, What.UNCONFIRMED, due.at)
             return due.copy(rings = rings, until = until, next = next, snoozed = false)
         }
 
-        val dues = before.dues.map { old ->
+        val (tooOld, asking) = before.dues.partition { it.dose && now - it.at > GIVE_UP }
+        tooOld.forEach { events += Event(now, What.REPLACED, it.at) }
+        val dues = asking.map { old ->
             // If the clock went back, a wait would otherwise last hours or years.
             var due = old.copy(until = old.until?.coerceAtMost(now + RING_FOR), next = old.next?.coerceAtMost(now + RING_EVERY))
             if (due.until != null && due.until!! <= now) {
@@ -101,7 +107,13 @@ object Engine {
                 }
                 dues.filter { it.alarm == alarm.id }.forEach { events += Event(now, What.REPLACED, it.at) }
                 dues.removeAll { it.alarm == alarm.id }
-                val due = Due(alarm.id, at, alarm.loudness)
+                val due = Due(alarm.id, at, alarm.loudness, dose = alarm.dose, day = alarm.day ?: date, sound = alarm.sound)
+                if (alarm.dose) facts += Fact(alarm.id, due.day!!, null, at, now)
+                // Found so late that its day has gone. The history still gets it, but it doesn't ask.
+                if (alarm.dose && now - at > GIVE_UP) {
+                    events += Event(now, What.MISSED, at, at)
+                    continue
+                }
                 dues += if (now - at <= TOO_LATE) ring(due, at, again = false) else {
                     events += Event(now, What.MISSED, at, at)
                     alert += at
@@ -111,7 +123,7 @@ object Engine {
             // A one-off has done its job once it's due. Its card carries on without it.
             alarm.takeIf { it.date == null || it.doneAt == 0L }
         }
-        return Outcome(before.copy(alarms = alarms, dues = dues), events, alert.filterTo(mutableSetOf()) { at -> dues.any { it.at == at } })
+        return Outcome(facts.fold(before.copy(alarms = alarms, dues = dues), State::plus), events, alert.filterTo(mutableSetOf()) { at -> dues.any { it.at == at } })
     }
 
     /** The next moments the phone has to wake. Several are set at once, so losing one can't lose the rest. */
@@ -124,10 +136,44 @@ object Engine {
         return (coming + state.dues.mapNotNull { it.next }).filter { it > now }.distinct().sorted().take(most)
     }
 
-    fun answer(state: State, at: Long, answer: Answer, now: Long): Outcome {
-        if (state.dues.none { it.at == at }) return Outcome(state)
+    /** Answers everything due at [at], or only the ones in [only]. */
+    fun answer(state: State, at: Long, answer: Answer, now: Long, only: Set<Long>? = null): Outcome {
+        val answered = state.dues.filter { it.at == at && (only == null || it.alarm in only) }
+        if (answered.isEmpty()) return Outcome(state)
         val what = if (answer == Answer.TAKEN) What.TAKEN else What.SKIPPED
-        return Outcome(state.copy(dues = state.dues.filter { it.at != at }), listOf(Event(now, what, at)))
+        val left = state.copy(dues = state.dues - answered.toSet())
+        return Outcome(answered.filter { it.dose }.fold(left) { all, it -> all.plus(Fact(it.alarm, it.day!!, answer, now, now)) }, listOf(Event(now, what, at)))
+    }
+
+    /**
+     * Answers one dose whether it's due, still to come or long past. If it's still to come, its alarm
+     * goes at the same time, so an early "I've taken it" can never be followed by a ring.
+     */
+    fun settle(state: State, time: Long, day: LocalDate, answer: Answer, taken: Long, now: Long): Outcome {
+        val due = state.dues.firstOrNull { it.dose && it.alarm == time && it.day == day }
+        val left = state.copy(
+            alarms = state.alarms.filterNot { it.dose && it.id == time && it.day == day },
+            dues = state.dues.filter { it !== due },
+        )
+        val what = if (answer == Answer.TAKEN) What.TAKEN else What.SKIPPED
+        return Outcome(left.plus(Fact(time, day, answer, taken, now)), listOf(Event(now, what, due?.at, note = "from the app")))
+    }
+
+    /**
+     * Swaps the coming doses for a new plan. Any whose moment has come but that haven't been checked yet
+     * are kept, so nothing slips through while the plan is being worked out. Doses in [alive] still exist;
+     * the rest were deleted, paused or stopped, and stop asking.
+     */
+    fun plan(state: State, plan: List<Alarm>, alive: Set<Long>, now: Long, zone: ZoneId): State {
+        val asking = state.dues.filter { it.dose }.map { it.alarm to it.day }.toSet()
+        val ready = state.alarms.filter { it.dose && it.id in alive && moment(it.date!!, it.time, zone) <= now }
+        val kept = ready.map { it.id to it.day }.toSet() + asking
+        // A plan worked out a moment ago can't know about an answer given since.
+        val answered = state.facts.map { it.time to it.day }.toSet()
+        return state.copy(
+            alarms = state.alarms.filter { !it.dose } + ready + plan.filter { (it.id to it.day) !in kept && (it.id to it.day) !in answered },
+            dues = state.dues.filter { !it.dose || it.alarm in alive },
+        )
     }
 
     fun snooze(state: State, at: Long, now: Long): Outcome {
@@ -152,6 +198,9 @@ data class Group(val at: Long, val dues: List<Due>) {
     val until get() = dues.mapNotNull { it.until }.maxOrNull()
     val next get() = dues.mapNotNull { it.next }.minOrNull()
     val snoozed get() = dues.any { it.snoozed }
+
+    /** Whether any of it should be heard, and not only felt. */
+    val heard get() = dues.any { it.until != null && it.loudness == Loudness.LOUD }
 }
 
 /** Newest first. */

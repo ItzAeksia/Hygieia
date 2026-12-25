@@ -35,7 +35,7 @@ fun late(millis: Long): String = when {
 }
 
 fun Event.words(zone: ZoneId): String {
-    val which = due?.let { "The ${nearClock(it, at, zone)} alarm" }.orEmpty()
+    val which = due?.let { "The ${nearClock(it, at, zone)} alarm" } ?: "A dose"
     val timing = planned?.let { late(at - it) }.orEmpty()
     return when (what) {
         What.ADDED -> "Alarm added: $note"

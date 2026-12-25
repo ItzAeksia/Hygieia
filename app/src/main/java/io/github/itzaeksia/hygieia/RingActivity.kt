@@ -1,19 +1,21 @@
 package io.github.itzaeksia.hygieia
 
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import io.github.itzaeksia.hygieia.alarm.centre
 import io.github.itzaeksia.hygieia.engine.groups
-import io.github.itzaeksia.hygieia.ui.Doing
-import io.github.itzaeksia.hygieia.ui.HygieiaTheme
+import io.github.itzaeksia.hygieia.theme.HygieiaTheme
 import io.github.itzaeksia.hygieia.ui.RingScreen
 import java.time.ZoneId
 
@@ -21,7 +23,8 @@ import java.time.ZoneId
 class RingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // White on a dark gradient in every theme.
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -30,12 +33,15 @@ class RingActivity : ComponentActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val app = application as HygieiaApp
         setContent {
             val state by centre.state.collectAsState()
+            val names by centre.names.collectAsState()
+            val settings by app.settings.settings.collectAsState()
             val ringing = state.groups().filter { it.ringing }
             LaunchedEffect(ringing.isEmpty()) { if (ringing.isEmpty()) finish() }
-            HygieiaTheme {
-                RingScreen(ringing, System.currentTimeMillis(), ZoneId.systemDefault(), Doing(answer = centre::answer, snooze = centre::snooze))
+            HygieiaTheme(settings, settings.palette(isSystemInDarkTheme())) {
+                RingScreen(ringing, if (settings.hideNames) emptyMap() else names, centre.unlocked, System.currentTimeMillis(), ZoneId.systemDefault(), centre::answer, centre::snooze)
             }
         }
     }

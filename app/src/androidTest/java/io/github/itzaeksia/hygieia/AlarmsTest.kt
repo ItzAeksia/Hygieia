@@ -23,7 +23,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import io.github.itzaeksia.hygieia.data.HygieiaDatabase
+import io.github.itzaeksia.hygieia.medicine.Course
+import io.github.itzaeksia.hygieia.medicine.DoseTime
+import io.github.itzaeksia.hygieia.medicine.Medicine
+import io.github.itzaeksia.hygieia.medicine.Said
+import io.github.itzaeksia.hygieia.medicine.newId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 
 /** Real alarms, real sound and real notifications, on a real copy of Android. */
@@ -159,14 +170,85 @@ class AlarmsTest {
     }
 }
 
-/** Run by itself before a restart. See .github/emulator.sh. */
+/** A made-up medicine, for the tests below. */
+internal fun sample(minute: Int, now: Long) = Course(
+    Medicine(newId(), 1, "Examplin", strength = "500 mg", start = LocalDate.now().minusDays(1)), listOf(DoseTime(newId(), 0, minute = minute, since = now)), emptyList(),
+).let { it.copy(times = it.times.map { time -> time.copy(medicineId = it.id) }) }
+
+internal fun open(app: HygieiaApp): HygieiaDatabase = runBlocking { app.holder.open() } ?: throw AssertionError("The encrypted database didn't open")
+
+/** The whole way round: a medicine in the encrypted database, a real alarm, an answer, and the record of it. */
 @RunWith(AndroidJUnit4::class)
-class BeforeRestart {
-    @Test
-    fun addAnAlarm() = InstrumentationRegistry.getInstrumentation().let { device ->
-        device.runOnMainSync {
-            val centre = (device.targetContext.applicationContext as HygieiaApp).centre
-            centre.add(LocalDateTime.now().plusMinutes(6).toLocalTime().withSecond(0).withNano(0), Loudness.LOUD, daily = true)
+class MedicinesTest {
+    private val device = InstrumentationRegistry.getInstrumentation()
+    private val app = device.targetContext.applicationContext as HygieiaApp
+    private val shown = app.getSystemService(NotificationManager::class.java)
+
+    private fun sync() = runBlocking(Dispatchers.Main) { app.keeper.sync() }
+
+    private fun <T : Any> waitFor(what: String, seconds: Int, look: () -> T?): T {
+        repeat(seconds * 5) {
+            look()?.let { return it }
+            Thread.sleep(200)
         }
+        throw AssertionError("Gave up waiting for $what")
+    }
+
+    @Before
+    @After
+    fun clean() {
+        val database = open(app)
+        runBlocking { database.courses().all().forEach { database.courses().delete(it.id) } }
+        sync()
+    }
+
+    @Test
+    fun aMedicineRingsWithItsNameAndIsWrittenDown() {
+        val database = open(app)
+        // Far enough into the next minute that it can't be missed while saving.
+        while (LocalTime.now().second > 50) Thread.sleep(1_000)
+        val course = sample(LocalTime.now().plusMinutes(1).let { it.hour * 60 + it.minute }, System.currentTimeMillis())
+        runBlocking { database.courses().save(course) }
+        sync()
+        val note = waitFor("the alarm", 90) { shown.activeNotifications.firstOrNull { it.id == Notices.RINGING } }
+        assertTrue("${note.notification.extras.getCharSequence("android.text")}", "Examplin, 1 tablet" in note.notification.extras.getCharSequence("android.text").toString())
+        note.notification.actions.first { it.title == "Taken" }.actionIntent.send()
+        val record = waitFor("the record", 20) { runBlocking { database.records().since(LocalDate.now().minusDays(1)) }.firstOrNull { it.said == Said.TAKEN } }
+        assertEquals(course.id, record.medicineId)
+        // The name must never be in the file that's readable before unlocking.
+        val early = File(app.createDeviceProtectedStorageContext().filesDir, "alarms.json").readText()
+        assertFalse("Examplin" in early)
+        assertTrue("${course.times[0].id}" in early)
+    }
+
+    @Test
+    fun theDatabaseIsReallyEncrypted() {
+        runBlocking { open(app).courses().save(sample(1, 1)) }
+        val files = app.getDatabasePath(HygieiaDatabase.NAME).parentFile!!.listFiles()!!.filter { it.isFile }
+        assertTrue(files.isNotEmpty())
+        for (file in files) {
+            val text = file.readBytes().toString(Charsets.ISO_8859_1)
+            assertFalse(file.name, "Examplin" in text || "SQLite format" in text)
+        }
+    }
+}
+
+/** Run by themselves before and after a restart. See .github/emulator.sh. */
+@RunWith(AndroidJUnit4::class)
+class Restart {
+    private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as HygieiaApp
+
+    @Test
+    fun addAMedicine() {
+        runBlocking { open(app).courses().save(sample(LocalTime.now().plusMinutes(6).let { it.hour * 60 + it.minute }, System.currentTimeMillis())) }
+        runBlocking(Dispatchers.Main) { app.keeper.sync() }
+    }
+
+    /** It rang while the database was still locked. Once unlocked, the history has to know. */
+    @Test
+    fun theDoseWasWrittenDown() {
+        runBlocking(Dispatchers.Main) { app.keeper.sync() }
+        val records = runBlocking { open(app).records().since(LocalDate.now().minusDays(1)) }
+        assertEquals(listOf(Said.UNCONFIRMED), records.map { it.said })
     }
 }

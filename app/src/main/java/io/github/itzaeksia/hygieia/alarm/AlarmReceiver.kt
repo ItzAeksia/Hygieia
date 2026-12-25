@@ -4,6 +4,9 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import io.github.itzaeksia.hygieia.HygieiaApp
 import io.github.itzaeksia.hygieia.engine.Answer
 import io.github.itzaeksia.hygieia.engine.What
 import java.time.ZoneId
@@ -26,6 +29,12 @@ class AlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED -> centre.update(What.ZONE, note = ZoneId.systemDefault().id)
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> centre.update(What.PERMISSION)
         }
+        // It's already ringing by now. This writes down what happened and plans ahead, and Android waits for it.
+        val pending = goAsync()
+        val keeper = (context.applicationContext as HygieiaApp).keeper
+        val work = keeper.soon { pending.finish() }
+        // Android closes an app that holds on for more than ten seconds. Anything unfinished is picked up next time.
+        Handler(Looper.getMainLooper()).postDelayed({ if (work.isActive) work.cancel() }, 8_000)
     }
 
     companion object {
