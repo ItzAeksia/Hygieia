@@ -184,7 +184,7 @@ fun Tabs(tab: Screen, onTab: (Screen) -> Unit, onAdd: () -> Unit, content: @Comp
             Box(
                 Modifier.size(58.dp).clip(CircleShape).background(shades.shadedGradient).clickable(role = Role.Button, onClick = onAdd),
                 contentAlignment = Alignment.Center,
-            ) { GlyphIcon(Glyph.PLUS, Color.White, size = 28.dp, says = "Add a medicine") }
+            ) { GlyphIcon(Glyph.PLUS, Color.White, size = 28.dp, says = "Add a medicine or vitamin") }
             Tab(Glyph.PILL, "Medicines", tab == Screen.Medicines) { onTab(Screen.Medicines) }
         }
     }

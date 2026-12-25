@@ -81,7 +81,7 @@ fun EditScreen(
     val error = draft.firstError(parts)
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        TopBar(if (draft.id == 0L) "Add a medicine" else "Edit ${draft.name}", close)
+        TopBar(if (draft.id == 0L) "Add a medicine or vitamin" else "Edit ${draft.name}", close)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             Column {
                 Field("Name", draft.name, { onChange(draft.copy(name = it)) }, error = draft.nameError.takeIf { tried }, capitals = KeyboardCapitalization.Words)

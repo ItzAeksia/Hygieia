@@ -26,7 +26,7 @@ The medicines in these pictures are made up.
 
 **Medicines**
 
-- Tablets, capsules, gummies, liquids, inhalers, injections, patches, drops and creams
+- Medicines and vitamins: tablets, capsules, gummies, liquids, powders, inhalers, injections, sprays, patches, drops, creams, lozenges and suppositories
 - Halves, quarters and decimals, such as 1½ or 2.5
 - Colour and shape, so the right pill is easy to spot
 - Pause, stop and start again without losing the history

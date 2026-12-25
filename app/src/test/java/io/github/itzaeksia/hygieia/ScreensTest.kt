@@ -270,12 +270,22 @@ class ScreensTest {
         )
     }
 
+    /** Everything that isn't a pill, with its icon and what it's counted in. */
+    @Test
+    fun everyType() = show("types", big().copy(textScale = 0.8f)) {
+        val types = Form.entries.drop(2)
+        MedicinesScreen(
+            types.mapIndexed { n, form -> course(200L + n, "%02d ${form.label}".format(n)) { copy(form = form, unit = form.units.first(), usual = 2_000, colour = PillColour.entries[n % 11], kind = Kind.NEEDED) } },
+            parts, day, PaddingValues(0.dp), {}, {},
+        )
+    }
+
     /** Every pill shape and colour, on a dark theme and a light one. */
     @Test
     fun everyPill() = show("pills", theme(Palette.APOLLO)) {
         MedicinesScreen(
             PillColour.entries.mapIndexed { n, colour ->
-                course(100L + n, colour.label) { copy(colour = colour, shape = PillShape.entries[n % 5], form = Form.entries[if (n < 5) 0 else n - 4], kind = Kind.NEEDED) }
+                course(100L + n, colour.label) { copy(colour = colour, shape = PillShape.entries[n % 5], form = if (n < 5) Form.TABLET else Form.CAPSULE, kind = Kind.NEEDED) }
             },
             parts, day, PaddingValues(0.dp), {}, {},
         )

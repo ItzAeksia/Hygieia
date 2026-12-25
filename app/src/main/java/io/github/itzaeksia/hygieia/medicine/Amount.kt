@@ -66,6 +66,11 @@ enum class Measure(val one: String, val many: String = one + "s", val cut: Boole
     DROP("drop"),
     APPLICATION("application"),
     SACHET("sachet"),
+    SCOOP("scoop", cut = true),
+    GRAM("g", "g"),
+    SPRAY("spray"),
+    LOZENGE("lozenge"),
+    SUPPOSITORY("suppository", "suppositories"),
     DOSE("dose"),
 }
 
@@ -74,10 +79,14 @@ enum class Form(val label: String, val units: List<Measure>) {
     CAPSULE("Capsule", listOf(Measure.CAPSULE)),
     GUMMY("Gummy", listOf(Measure.GUMMY)),
     LIQUID("Liquid", listOf(Measure.ML, Measure.SACHET, Measure.DOSE)),
+    POWDER("Powder", listOf(Measure.SCOOP, Measure.SACHET, Measure.GRAM)),
     INHALER("Inhaler", listOf(Measure.PUFF)),
     INJECTION("Injection", listOf(Measure.INJECTION, Measure.UNIT, Measure.ML)),
+    SPRAY("Spray", listOf(Measure.SPRAY)),
     PATCH("Patch", listOf(Measure.PATCH)),
     DROPS("Drops", listOf(Measure.DROP)),
     CREAM("Cream", listOf(Measure.APPLICATION)),
+    LOZENGE("Lozenge", listOf(Measure.LOZENGE)),
+    SUPPOSITORY("Suppository", listOf(Measure.SUPPOSITORY)),
     OTHER("Other", listOf(Measure.DOSE, Measure.SACHET, Measure.PUFF, Measure.ML)),
 }

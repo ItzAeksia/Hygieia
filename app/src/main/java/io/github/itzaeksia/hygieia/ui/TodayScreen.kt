@@ -107,7 +107,7 @@ fun TodayScreen(
         // Test alarms can be waiting even with no medicines.
         items(today.groups, key = { "due ${it.at}" }) { DueCard(it, today, Modifier.animateItem(), onAnswer, onSnooze) }
         if (today.courses.isEmpty()) {
-            item { EmptyScreen("Never wonder if you took it", "Add your medicines. Hygieia reminds you, and keeps asking until you say what happened.", "Add the first one", onAdd) }
+            item { EmptyScreen("Never wonder if you took it", "Add your medicines and vitamins. Hygieia reminds you, and keeps asking until you say what happened.", "Add the first one", onAdd) }
             return@LazyColumn
         }
         val counted = today.lines.filter { it.time != null }
